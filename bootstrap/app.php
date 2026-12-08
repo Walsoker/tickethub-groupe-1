@@ -1,10 +1,10 @@
 <?php
 
+use App\Exceptions\ApiProblemRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,18 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
-            if (! $request->is('api/*')) {
-                return null;
-            }
-
-            return response()->json([
-                'type' => 'https://api.tickethub.test/errors/not-found',
-                'title' => 'Ressource introuvable',
-                'status' => 404,
-                'detail' => $exception->getMessage() ?: 'Aucune ressource ne correspond à cet identifiant.',
-            ], 404, [
-                'Content-Type' => 'application/problem+json',
-            ]);
-        });
+        // BIL-105 : un seul format d'erreur (Problem Details) pour toutes les routes /api/*.
+        $exceptions->render(new ApiProblemRenderer);
     })->create();
