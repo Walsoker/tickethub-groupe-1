@@ -1,4 +1,6 @@
+
 # TicketHub — API de billetterie (dépôt de départ)
+**Équipe : tickethub-groupe-1**
 
 Projet fil rouge du module **Back-end avancé : Laravel, API et données** (IFRAN · B3 DEV).
 
@@ -121,3 +123,6 @@ Chaque endpoint suit le même découpage (voir l'énoncé de la séance 1) :
 | Form Request | Validation de l'entrée (422 si invalide) | `app/Http/Requests/Api/V1/` |
 | Action       | Logique métier, indépendante de HTTP     | `app/Actions/`              |
 | API Resource | Format de la réponse JSON : le contrat   | `app/Http/Resources/V1/`    |
+
+# tickethub-groupe-1
+
