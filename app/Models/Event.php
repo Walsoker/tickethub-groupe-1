@@ -11,7 +11,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property-read Venue $venue
+ * @property-read Carbon $starts_at
+ */
 #[Fillable(['organizer_id', 'venue_id', 'title', 'description', 'category', 'status', 'starts_at', 'ends_at'])]
 class Event extends Model
 {

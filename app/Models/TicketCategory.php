@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Catégorie de billets d'un événement (Standard, VIP…).
  * Places restantes = quota - nombre de billets émis.
+ *
+ * @property-read int $tickets_count
  */
 #[Fillable(['event_id', 'name', 'price', 'currency', 'quota'])]
 class TicketCategory extends Model
