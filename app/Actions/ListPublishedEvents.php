@@ -2,19 +2,28 @@
 
 namespace App\Actions;
 
-use App\Enums\EventStatus;
+use App\DTOs\EventFilters;
+use App\Enums\EventCategory;
 use App\Models\Event;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListPublishedEvents
 {
-    public function handle(int $perPage = 15): LengthAwarePaginator
+    /**
+     * @return LengthAwarePaginator<int, Event>
+     */
+    public function handle(EventFilters $filters = new EventFilters): LengthAwarePaginator
     {
         return Event::query()
-            ->where('status', EventStatus::Published->value)
-            ->where('starts_at', '>', now())
+            ->published()
+            ->upcoming()
+            ->when($filters->city, fn (Builder $query, string $city) => $query->inCity($city))
+            ->when($filters->category, fn (Builder $query, EventCategory $category) => $query->inCategory($category))
+            ->when($filters->startsAfter, fn (Builder $query, string $date) => $query->startsAfter($date))
+            ->when($filters->startsBefore, fn (Builder $query, string $date) => $query->startsBefore($date))
             ->with('venue')
             ->orderBy('starts_at')
-            ->paginate($perPage);
+            ->paginate($filters->perPage);
     }
 }
