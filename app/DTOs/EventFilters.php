@@ -11,6 +11,7 @@ readonly class EventFilters
         public ?EventCategory $category = null,
         public ?string $startsAfter = null,
         public ?string $startsBefore = null,
+        public ?string $search = null,
         public string $sort = 'starts_at',
         public int $perPage = 15,
     ) {}
@@ -32,6 +33,7 @@ readonly class EventFilters
             category: $category,
             startsAfter: isset($filter['starts_after']) && is_string($filter['starts_after']) ? $filter['starts_after'] : null,
             startsBefore: isset($filter['starts_before']) && is_string($filter['starts_before']) ? $filter['starts_before'] : null,
+            search: isset($validated['q']) && is_string($validated['q']) ? $validated['q'] : null,
             sort: isset($validated['sort']) && is_string($validated['sort']) ? $validated['sort'] : 'starts_at',
             perPage: isset($validated['per_page']) ? (int) $validated['per_page'] : 15,
         );
