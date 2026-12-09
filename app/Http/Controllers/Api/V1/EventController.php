@@ -19,9 +19,7 @@ class EventController extends Controller
         ListEventRequest $request,
         ListPublishedEvents $action
     ): AnonymousResourceCollection {
-        $events = $action->handle(
-            (int) $request->validated('per_page', 15)
-        );
+        $events = $action->handle($request->toFilters());
 
         return EventResource::collection($events);
     }

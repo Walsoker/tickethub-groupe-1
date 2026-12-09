@@ -6,6 +6,8 @@ use App\Enums\EventCategory;
 use App\Enums\EventStatus;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -59,5 +61,63 @@ class Event extends Model
     public function tickets(): HasManyThrough
     {
         return $this->hasManyThrough(Ticket::class, TicketCategory::class);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', EventStatus::Published->value);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>', now());
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function inCity(Builder $query, string $city): void
+    {
+        $query->whereHas('venue', fn (Builder $venue) => $venue->where('city', $city));
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function inCategory(Builder $query, EventCategory $category): void
+    {
+        $query->where('category', $category->value);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function startsAfter(Builder $query, string $date): void
+    {
+        $query->where('starts_at', '>=', Carbon::parse($date));
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function startsBefore(Builder $query, string $date): void
+    {
+        $before = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1
+            ? Carbon::parse($date)->endOfDay()
+            : Carbon::parse($date);
+
+        $query->where('starts_at', '<=', $before);
     }
 }
