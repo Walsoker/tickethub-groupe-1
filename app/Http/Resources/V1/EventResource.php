@@ -18,6 +18,7 @@ class EventResource extends JsonResource
             'title' => $this->title,
             'category' => $this->category,
             'starts_at' => $this->starts_at,
+            'price_from' => $this->ticket_categories_min_price !== null ? (int) $this->ticket_categories_min_price : null,
 
             'venue' => [
                 'id' => $this->venue->id,

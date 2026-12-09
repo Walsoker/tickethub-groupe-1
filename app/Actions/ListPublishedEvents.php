@@ -23,7 +23,8 @@ class ListPublishedEvents
             ->when($filters->startsAfter, fn (Builder $query, string $date) => $query->startsAfter($date))
             ->when($filters->startsBefore, fn (Builder $query, string $date) => $query->startsBefore($date))
             ->with('venue')
-            ->orderBy('starts_at')
+            ->withMin('ticketCategories', 'price')
+            ->sortedBy($filters->sort)
             ->paginate($filters->perPage);
     }
 }

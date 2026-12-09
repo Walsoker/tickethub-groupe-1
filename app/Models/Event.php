@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property-read Venue $venue
  * @property-read Carbon $starts_at
+ * @property-read int|string|null $ticket_categories_min_price
  */
 #[Fillable(['organizer_id', 'venue_id', 'title', 'description', 'category', 'status', 'starts_at', 'ends_at'])]
 class Event extends Model
@@ -119,5 +120,23 @@ class Event extends Model
             : Carbon::parse($date);
 
         $query->where('starts_at', '<=', $before);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function sortedBy(Builder $query, string $sort): void
+    {
+        $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
+        $field = ltrim($sort, '-');
+
+        match ($field) {
+            'title' => $query->orderBy('title', $direction),
+            'price' => $query->orderBy('ticket_categories_min_price', $direction),
+            default => $query->orderBy('starts_at', $direction),
+        };
+
+        $query->orderBy('id');
     }
 }
