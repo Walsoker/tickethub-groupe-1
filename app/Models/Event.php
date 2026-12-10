@@ -139,4 +139,13 @@ class Event extends Model
 
         $query->orderBy('id');
     }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $query->whereFullText(['title', 'description'], $term);
+    }
 }
