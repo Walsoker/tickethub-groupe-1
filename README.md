@@ -26,6 +26,7 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 | Service                    | Adresse                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------- |
 | API                        | http://localhost:8000 (santé : `/up`)                                                  |
+| Documentation de l'API     | http://localhost:8000/docs/api (spécification OpenAPI : `/docs/api.json`)              |
 | Mailpit (e-mails envoyés)  | http://localhost:8025                                                                  |
 | MySQL depuis votre machine | `127.0.0.1:3307`, base `billetterie`, utilisateur `billetterie`, mot de passe `secret` |
 | Redis depuis votre machine | `127.0.0.1:6380`                                                                       |
@@ -33,6 +34,15 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 Un port est déjà pris sur votre machine ? Changez `APP_PORT`, `FORWARD_DB_PORT`… dans `.env`.
 
 > **Sous Linux** : renseignez `USER_ID` et `GROUP_ID` dans `.env` avec le résultat de `id -u` et `id -g`, puis reconstruisez l'image (`docker compose build app`). Sinon, les fichiers créés par `artisan` appartiendront à un autre utilisateur.
+
+### Documentation de l'API
+
+La documentation OpenAPI est générée automatiquement par [Scramble](https://scramble.dedoc.co) à partir des routes, des Form Requests et des Resources, sans annotation à maintenir :
+
+- **Documentation interactive** : http://localhost:8000/docs/api
+- **Spécification OpenAPI (JSON)** : http://localhost:8000/docs/api.json
+
+Elle décrit `GET /api/v1/events` (filtres, tri, recherche, pagination) et `GET /api/v1/events/{event}`, ainsi que les erreurs 404 et 422 au format du contrat (`application/problem+json`). Par défaut, Scramble ne l'ouvre qu'avec `APP_ENV=local`.
 
 ## Modèle de données
 
