@@ -123,6 +123,26 @@ class Event extends Model
     }
 
     /**
+     * Garde les événements dont au moins UNE catégorie de billets respecte
+     * à la fois le budget et la disponibilité demandés (BIL-204).
+     * Les deux conditions sont dans le même whereHas : une catégorie VIP
+     * disponible et une catégorie Standard pas chère mais complète ne suffisent pas.
+     *
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function hasTicketCategoryMatching(Builder $query, ?int $priceMax = null, bool $onlyAvailable = false): void
+    {
+        $query->whereHas('ticketCategories', function (Builder $category) use ($priceMax, $onlyAvailable) {
+            $category
+                ->when($priceMax !== null, fn (Builder $q) => $q->where('price', '<=', $priceMax))
+                ->when($onlyAvailable, fn (Builder $q) => $q->whereRaw(
+                    'quota > (select count(*) from tickets where tickets.ticket_category_id = ticket_categories.id)'
+                ));
+        });
+    }
+
+    /**
      * @param  Builder<Event>  $query
      */
     #[Scope]
