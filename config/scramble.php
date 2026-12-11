@@ -60,7 +60,9 @@ return [
         'description' => <<<'MD'
             API back-end de la billetterie **TicketHub** (concerts, matchs, conférences).
 
-            - Toutes les routes sont versionnées sous `/api/v1`.
+            - Toutes les routes sont versionnées : `/api/v1` (dépréciée, fin de vie le 30 avril 2027) et `/api/v2`.
+            - La v2 change le format des prix : `{ "amount": 15000, "currency": "XOF" }`, `amount` étant un entier
+              dans la plus petite unité de la devise (ISO 4217). Voir `CHANGELOG.md`.
             - Les listes sont paginées : clés `data`, `links` et `meta` ; `per_page` entre 1 et 100 (15 par défaut).
             - Les filtres suivent la syntaxe `filter[champ]=valeur` ; tout paramètre inconnu ou hors liste est refusé avec une 422.
             - Toutes les erreurs suivent le même format (inspiré de la RFC 9457, *Problem Details*), avec l'en-tête
