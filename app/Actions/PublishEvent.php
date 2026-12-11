@@ -35,4 +35,3 @@ class PublishEvent
         return $event->refresh()->load('venue');
     }
 }
-

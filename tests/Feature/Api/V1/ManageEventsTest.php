@@ -178,4 +178,3 @@ it('refuse la publication avec une date passée avec une 422', function () {
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonValidationErrors('starts_at');
 });
-

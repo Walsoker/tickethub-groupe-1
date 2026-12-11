@@ -33,4 +33,3 @@ class ManagedEventResource extends JsonResource
         ];
     }
 }
-
