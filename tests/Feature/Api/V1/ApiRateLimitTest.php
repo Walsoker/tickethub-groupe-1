@@ -46,4 +46,3 @@ it('applique le limiteur api indépendamment par utilisateur authentifié', func
     Sanctum::actingAs($secondUser);
     getJson('/api/v1/events')->assertOk();
 });
-
