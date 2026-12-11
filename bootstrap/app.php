@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiProblemRenderer;
+use App\Http\Middleware\DeprecateApiV1;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
         ]);
+
+        // BIL-305 : en-têtes de dépréciation sur toutes les réponses /api/v1, erreurs comprises.
+        $middleware->append(DeprecateApiV1::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
