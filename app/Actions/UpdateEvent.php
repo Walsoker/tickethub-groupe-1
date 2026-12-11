@@ -16,4 +16,3 @@ class UpdateEvent
         return $event->refresh()->load('venue');
     }
 }
-

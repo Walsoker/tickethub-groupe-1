@@ -28,4 +28,3 @@ class EventPolicy
         return $event->organizer_id === $user->id;
     }
 }
-

@@ -28,4 +28,3 @@ class StoreEventRequest extends FormRequest
         ];
     }
 }
-

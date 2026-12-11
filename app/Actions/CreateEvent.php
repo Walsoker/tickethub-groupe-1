@@ -22,4 +22,3 @@ class CreateEvent
         return $event->load('venue');
     }
 }
-
