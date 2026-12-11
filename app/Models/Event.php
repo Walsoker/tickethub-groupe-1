@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property-read Venue $venue
  * @property-read Carbon $starts_at
+ * @property-read ?Carbon $ends_at
  * @property-read int|string|null $ticket_categories_min_price
  */
 #[Fillable(['organizer_id', 'venue_id', 'title', 'description', 'category', 'status', 'starts_at', 'ends_at'])]

@@ -13,6 +13,20 @@ Route::get('events/{event}', [EventController::class, 'show'])
     ->whereNumber('event')
     ->name('events.show');
 
+// Gestion des événements par un organisateur (ou admin)
+Route::middleware(['auth:sanctum', 'ability:events:write'])->group(function () {
+    Route::post('events', [EventController::class, 'store'])
+        ->name('events.store');
+
+    Route::patch('events/{event}', [EventController::class, 'update'])
+        ->whereNumber('event')
+        ->name('events.update');
+
+    Route::post('events/{event}/publish', [EventController::class, 'publish'])
+        ->whereNumber('event')
+        ->name('events.publish');
+});
+
 // Authentification par jetons Sanctum
 Route::post('auth/tokens', [TokenController::class, 'store'])
     ->middleware('throttle:login')
