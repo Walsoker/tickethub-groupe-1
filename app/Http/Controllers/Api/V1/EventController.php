@@ -2,13 +2,23 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\CreateEvent;
 use App\Actions\GetPublishedEvent;
 use App\Actions\ListPublishedEvents;
+use App\Actions\PublishEvent;
+use App\Actions\UpdateEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Request\Api\V1\ListEventRequest;
+use App\Http\Request\Api\V1\StoreEventRequest;
+use App\Http\Request\Api\V1\UpdateEventRequest;
 use App\Http\Resources\V1\EventDetailResource;
 use App\Http\Resources\V1\EventResource;
+use App\Http\Resources\V1\ManagedEventResource;
+use App\Models\Event;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class EventController extends Controller
@@ -42,6 +52,60 @@ class EventController extends Controller
         GetPublishedEvent $action
     ): EventDetailResource {
         return EventDetailResource::make(
+            $action->handle($event)
+        );
+    }
+
+    /**
+     * Crée un événement en brouillon pour l'organisateur connecté.
+     */
+    public function store(
+        StoreEventRequest $request,
+        CreateEvent $action
+    ): JsonResponse {
+        Gate::authorize('create', Event::class);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validated();
+
+        $event = $action->handle($user, $validated);
+
+        return ManagedEventResource::make($event)
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    /**
+     * Met à jour un événement existant (organisateur propriétaire ou admin).
+     */
+    public function update(
+        UpdateEventRequest $request,
+        Event $event,
+        UpdateEvent $action
+    ): ManagedEventResource {
+        Gate::authorize('update', $event);
+
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validated();
+
+        return ManagedEventResource::make(
+            $action->handle($event, $validated)
+        );
+    }
+
+    /**
+     * Publie un événement (exige au moins une catégorie de billets et une date future).
+     */
+    public function publish(
+        Event $event,
+        PublishEvent $action
+    ): ManagedEventResource {
+        Gate::authorize('publish', $event);
+
+        return ManagedEventResource::make(
             $action->handle($event)
         );
     }
