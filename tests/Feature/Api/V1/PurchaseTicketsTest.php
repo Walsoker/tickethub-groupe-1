@@ -5,6 +5,7 @@ use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -24,7 +25,7 @@ it('empêche la survente sur un quota de 1 : deux achats successifs renvoient 20
         'ticket_category_id' => $category->id,
         'quantity' => 1,
         'holders' => ['Awa Koné'],
-    ])->assertCreated()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertCreated()
         ->assertJsonPath('data.status', OrderStatus::Paid->value)
         ->assertJsonPath('data.tickets.0.holder_name', 'Awa Koné');
 
@@ -34,7 +35,7 @@ it('empêche la survente sur un quota de 1 : deux achats successifs renvoient 20
         'ticket_category_id' => $category->id,
         'quantity' => 1,
         'holders' => ['Kouassi Yao'],
-    ])->assertConflict()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
             'type' => 'https://api.tickethub.test/errors/conflict',
@@ -58,7 +59,7 @@ it('renvoie une 409 avec le nombre exact de places restantes quand le stock est 
         'ticket_category_id' => $category->id,
         'quantity' => 2,
         'holders' => ['Porteur 1', 'Porteur 2'],
-    ])->assertConflict()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonPath('status', 409)
         ->assertJsonPath('remaining', 1);
@@ -75,7 +76,7 @@ it('crée la commande et les billets avec UUID et noms des porteurs', function (
         'ticket_category_id' => $category->id,
         'quantity' => 2,
         'holders' => ['Alice Touré', 'Moussa Diallo'],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::uuid()]);
 
     $response->assertCreated()
         ->assertJsonCount(2, 'data.tickets')
@@ -102,7 +103,7 @@ it('refuse l\'achat sans jeton d\'authentification avec une 401', function () {
         'ticket_category_id' => $category->id,
         'quantity' => 1,
         'holders' => ['Anonyme'],
-    ])->assertUnauthorized()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertUnauthorized()
         ->assertHeader('Content-Type', 'application/problem+json');
 });
 
@@ -117,7 +118,7 @@ it('refuse une quantité hors [1, 6] ou un nombre de porteurs incohérent avec u
         'ticket_category_id' => $category->id,
         'quantity' => 7,
         'holders' => ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
-    ])->assertUnprocessable()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonValidationErrors('quantity');
 
@@ -125,7 +126,7 @@ it('refuse une quantité hors [1, 6] ou un nombre de porteurs incohérent avec u
         'ticket_category_id' => $category->id,
         'quantity' => 2,
         'holders' => ['Un seul porteur'],
-    ])->assertUnprocessable()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonValidationErrors('holders');
 });
@@ -141,7 +142,7 @@ it('refuse l\'achat pour un événement en brouillon ou déjà passé avec une 4
         'ticket_category_id' => $draftCategory->id,
         'quantity' => 1,
         'holders' => ['Client'],
-    ])->assertUnprocessable()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonValidationErrors('ticket_category_id');
 
@@ -152,7 +153,7 @@ it('refuse l\'achat pour un événement en brouillon ou déjà passé avec une 4
         'ticket_category_id' => $pastCategory->id,
         'quantity' => 1,
         'holders' => ['Client'],
-    ])->assertUnprocessable()
+    ], ['Idempotency-Key' => (string) Str::uuid()])->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonValidationErrors('ticket_category_id');
 });

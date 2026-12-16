@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\TokenController;
+use App\Http\Middleware\RequireIdempotencyKey;
 use Illuminate\Support\Facades\Route;
 
 // Liste des événements
@@ -37,7 +38,7 @@ Route::delete('auth/tokens/current', [TokenController::class, 'destroy'])
     ->middleware('auth:sanctum')
     ->name('auth.tokens.destroy');
 
-// Achat de billets (clients authentifiés)
+// Achat de billets (clients authentifiés), idempotent grâce à l'en-tête Idempotency-Key (BIL-404)
 Route::post('orders', [OrderController::class, 'store'])
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', RequireIdempotencyKey::class])
     ->name('orders.store');

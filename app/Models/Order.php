@@ -13,14 +13,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property ?string $idempotency_key
+ * @property ?string $request_hash
  * @property-read ?Carbon $paid_at
  * @property-read Collection<int, Ticket> $tickets
  */
-#[Fillable(['user_id', 'event_id', 'status', 'total', 'currency', 'paid_at'])]
+#[Fillable(['user_id', 'idempotency_key', 'request_hash', 'event_id', 'status', 'total', 'currency', 'paid_at'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
+
+    /**
+     * BIL-404 : vrai quand la commande est renvoyée pour une clé d'idempotence déjà vue
+     * (aucune commande créée). Ce n'est pas une colonne.
+     */
+    public bool $replayed = false;
 
     /**
      * @return array<string, string>
