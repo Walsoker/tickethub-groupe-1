@@ -71,3 +71,38 @@ docker compose exec app php artisan config:clear
 ```
 
 > Sous Windows (Git Bash), préfixez la commande k6 par `MSYS_NO_PATHCONV=1` et remplacez `$PWD` par `$(pwd -W)`.
+
+---
+
+## Mesure avec cache Redis (BIL-402)
+
+Relance du même script [`k6/baseline.js`](../k6/baseline.js) après mise en cache Redis du catalogue (liste v1/v2 en cache 10 min par clé canonique triée, détail v1/v2 en cache 30 s, invalidation par tag `events` sur modification/suppression d'un événement ou d'une catégorie).
+
+### Conditions du test
+
+| Élément | Valeur |
+|---|---|
+| Date | 16 décembre 2026, 07:09 UTC |
+| Environnement | Linux natif + Docker Compose (`app`, `queue`, `mysql`, `redis`, `mailpit`), `CACHE_STORE=redis`, `PHP_OPCACHE_ENABLE=0` |
+| Jeu de données | **small** (200 événements) |
+| `API_RATE_LIMIT` | **100000** pendant le test, puis remis à **60** |
+| Charge | 20 utilisateurs virtuels pendant 1 minute, 1 s de pause entre deux requêtes |
+
+### Résultats comparés
+
+| Indicateur | Référence BIL-306 (sans cache, Windows / `full`) | Avec cache Redis BIL-402 (Linux / `small`) |
+|---|---:|---:|
+| Requêtes HTTP | 62 | **1 003** |
+| Débit | 0,54 requête/s | **16,09 requêtes/s** |
+| Temps de réponse p50 (médiane) | 20,4 s | **225,55 ms** |
+| Temps de réponse p95 | 49,8 s | **353,11 ms** |
+| Temps de réponse min / max | 10,6 s / 54,4 s | **62,31 ms / 637,94 ms** |
+| Requêtes en échec | 0 % | **0 %** |
+| Réponses 429 | 0 | **0** |
+| Seuil `p(95) < 500 ms` | non atteint | **atteint** |
+
+### Analyse du gain
+
+- Après la première requête, la liste filtrée et les fiches détail sont servies directement depuis Redis (`0` requête SQL par hit cache, vérifié par `CatalogueCacheTest`).
+- Le seuil cible `p(95) < 500 ms` est respecté (`353,11 ms`) avec `100 %` de succès et `0` réponse `429` sur 1 003 requêtes.
+- *Note de comparabilité :* cette mesure ayant été réalisée sur Linux natif avec le jeu `small`, une partie de l'écart par rapport à BIL-306 provient aussi de l'absence de surcoût filesystem Windows ; toutefois, le cache Redis élimine complètement la requête SQL coûteuse de la liste filtrée (`whereHas` + `withMin`) quel que soit le volume en base.

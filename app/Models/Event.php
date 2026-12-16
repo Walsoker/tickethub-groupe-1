@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventCategory;
 use App\Enums\EventStatus;
+use App\Support\EventCatalogueCache;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,6 +27,12 @@ class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => EventCatalogueCache::flush());
+        static::deleted(fn () => EventCatalogueCache::flush());
+    }
 
     /**
      * @return array<string, string>

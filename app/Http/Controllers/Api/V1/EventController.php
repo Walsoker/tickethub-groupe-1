@@ -16,8 +16,8 @@ use App\Http\Resources\V1\EventResource;
 use App\Http\Resources\V1\ManagedEventResource;
 use App\Models\Event;
 use App\Models\User;
+use App\Support\EventCatalogueCache;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -33,10 +33,21 @@ class EventController extends Controller
     public function index(
         ListEventRequest $request,
         ListPublishedEvents $action
-    ): AnonymousResourceCollection {
-        $events = $action->handle($request->toFilters());
+    ): JsonResponse {
+        /** @var array<string, mixed> $params */
+        $params = $request->validated();
+        $params['page'] = $request->integer('page', 1);
 
-        return EventResource::collection($events);
+        $payload = EventCatalogueCache::rememberList('v1', $params, function () use ($request, $action): array {
+            /** @var array<string, mixed> $data */
+            $data = EventResource::collection($action->handle($request->toFilters()))
+                ->response()
+                ->getData(true);
+
+            return $data;
+        });
+
+        return response()->json($payload);
     }
 
     /**
@@ -50,10 +61,17 @@ class EventController extends Controller
     public function show(
         int $event,
         GetPublishedEvent $action
-    ): EventDetailResource {
-        return EventDetailResource::make(
-            $action->handle($event)
-        );
+    ): JsonResponse {
+        $payload = EventCatalogueCache::rememberDetail('v1', $event, function () use ($event, $action): array {
+            /** @var array<string, mixed> $data */
+            $data = EventDetailResource::make($action->handle($event))
+                ->response()
+                ->getData(true);
+
+            return $data;
+        });
+
+        return response()->json($payload);
     }
 
     /**
