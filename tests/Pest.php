@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /*
@@ -10,6 +11,9 @@ use Tests\TestCase;
 */
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    // BIL-405 : en test, le job GenerateTickets s'exécute aussitôt (QUEUE_CONNECTION=sync) ;
+    // ses PDF vont sur un disque factice, jamais dans storage/app/tickets.
+    ->beforeEach(fn () => Storage::fake('tickets'))
     ->in('Feature');
 
 pest()->extend(TestCase::class)
