@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,3 +36,8 @@ Route::post('auth/tokens', [TokenController::class, 'store'])
 Route::delete('auth/tokens/current', [TokenController::class, 'destroy'])
     ->middleware('auth:sanctum')
     ->name('auth.tokens.destroy');
+
+// Achat de billets (clients authentifiés)
+Route::post('orders', [OrderController::class, 'store'])
+    ->middleware('auth:sanctum')
+    ->name('orders.store');

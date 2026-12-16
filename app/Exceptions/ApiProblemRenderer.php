@@ -31,6 +31,7 @@ class ApiProblemRenderer
         403 => ['forbidden', 'Accès refusé'],
         404 => ['not-found', 'Ressource introuvable'],
         405 => ['method-not-allowed', 'Méthode non autorisée'],
+        409 => ['conflict', 'Conflit'],
         422 => ['validation-failed', 'Données invalides'],
         429 => ['too-many-requests', 'Trop de requêtes'],
         500 => ['server-error', 'Erreur interne du serveur'],
@@ -47,6 +48,7 @@ class ApiProblemRenderer
         403 => "Vous n'avez pas le droit d'effectuer cette action.",
         404 => "La ressource demandée n'existe pas.",
         405 => "Cette méthode HTTP n'est pas autorisée sur cette ressource.",
+        409 => "L'opération entre en conflit avec l'état actuel de la ressource.",
         422 => 'Les données envoyées ne sont pas valides.',
         429 => 'Trop de requêtes, réessayez plus tard.',
         500 => 'Une erreur inattendue est survenue. Réessayez plus tard.',
@@ -72,6 +74,10 @@ class ApiProblemRenderer
             $body['errors'] = $exception->errors();
         }
 
+        if ($exception instanceof NotEnoughSeatsException) {
+            $body['remaining'] = $exception->remaining;
+        }
+
         $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
         $headers['Content-Type'] = 'application/problem+json';
 
@@ -82,6 +88,7 @@ class ApiProblemRenderer
     {
         return match (true) {
             $exception instanceof ValidationException => 422,
+            $exception instanceof NotEnoughSeatsException => 409,
             $exception instanceof ModelNotFoundException => 404,
             $exception instanceof AuthenticationException => 401,
             $exception instanceof AuthorizationException => $exception->status() ?? 403,
@@ -102,6 +109,10 @@ class ApiProblemRenderer
         // Message volontairement destiné au client (ex. : abort(404, '...') dans une action).
         if ($exception instanceof NotFoundHttpException && $this->isFrameworkRouteMessage($exception)) {
             return $default;
+        }
+
+        if ($exception instanceof NotEnoughSeatsException) {
+            return $exception->getMessage();
         }
 
         if ($exception instanceof HttpExceptionInterface && $exception->getMessage() !== '') {
