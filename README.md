@@ -8,14 +8,34 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 
 ## Démarrage
 
-> **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
+```bash
+git clone https://github.com/Walsoker/tickethub-groupe-1.git billetterie && cd billetterie
+cp .env.example .env
+docker compose up -d
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+Vérification rapide :
+- `docker compose ps` affiche les 5 services démarrés (`app`, `queue`, `mysql`, `redis`, `mailpit`).
+- `http://localhost:8000/up` répond `200`.
+- `docker compose exec app composer check` lance Pint, PHPStan (niveau 5) et Pest.
+
+### Cache et file de tâches (Redis)
+
+Le cache (`CACHE_STORE=redis`) et les files (`QUEUE_CONNECTION=redis`) reposent sur Redis, avec un worker dédié exécuté par le service `queue` (`php artisan queue:work --tries=3`).
+
+> **Important :** le worker garde le code PHP en mémoire. Après chaque modification d'un job, redémarrez-le avec `docker compose restart queue`.
+
+Dans les tests automatisés, `phpunit.xml` conserve `CACHE_STORE=array` et `QUEUE_CONNECTION=sync` afin de garder des tests rapides et isolés.
 
 ## Ce que contient le dépôt
 
 | Élément          | Détail                                                                           |
 | ---------------- | -------------------------------------------------------------------------------- |
 | Framework        | Laravel 13, PHP 8.4                                                              |
-| Environnement    | Docker Compose : `app` (PHP-FPM + Nginx), `mysql` (8.4), `redis` (7), `mailpit`  |
+| Environnement    | Docker Compose : `app` (PHP-FPM + Nginx), `queue` (worker), `mysql` (8.4), `redis` (7), `mailpit` |
 | Authentification | Laravel Sanctum installé (utilisé à partir de la séance 3)                       |
 | Tests            | Pest, sur une base MySQL dédiée `billetterie_testing`                            |
 | Qualité          | Laravel Pint (preset `laravel`), Larastan niveau 5 (`phpstan.neon`)              |
