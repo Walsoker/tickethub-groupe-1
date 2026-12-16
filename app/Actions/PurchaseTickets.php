@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\EventStatus;
 use App\Enums\OrderStatus;
 use App\Exceptions\NotEnoughSeatsException;
+use App\Jobs\GenerateTickets;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Ticket;
@@ -138,6 +139,10 @@ class PurchaseTickets
                     'holder_name' => $holderName,
                 ]);
             }
+
+            // BIL-405 : PDF et e-mail en arrière-plan. afterCommit() ne dépose le job dans la file
+            // qu'une fois la commande enregistrée : le worker ne peut pas la lire trop tôt.
+            GenerateTickets::dispatch($order)->afterCommit();
 
             return $order->load('tickets');
         });

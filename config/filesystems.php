@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        // BIL-405 : billets PDF générés par le job GenerateTickets (storage/app/tickets).
+        'tickets' => [
+            'driver' => 'local',
+            'root' => storage_path('app/tickets'),
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
