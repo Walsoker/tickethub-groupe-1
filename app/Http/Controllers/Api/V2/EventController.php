@@ -8,7 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Request\Api\V1\ListEventRequest;
 use App\Http\Resources\V2\EventDetailResource;
 use App\Http\Resources\V2\EventResource;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Support\EventCatalogueCache;
+use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -23,9 +24,22 @@ class EventController extends Controller
      * Mêmes filtres, tri, recherche et pagination que la v1. Seul le format des prix change :
      * `price_from` vaut `{ "amount": 15000, "currency": "XOF" }`.
      */
-    public function index(ListEventRequest $request, ListPublishedEvents $action): AnonymousResourceCollection
+    public function index(ListEventRequest $request, ListPublishedEvents $action): JsonResponse
     {
-        return EventResource::collection($action->handle($request->toFilters()));
+        /** @var array<string, mixed> $params */
+        $params = $request->validated();
+        $params['page'] = $request->integer('page', 1);
+
+        $payload = EventCatalogueCache::rememberList('v2', $params, function () use ($request, $action): array {
+            /** @var array<string, mixed> $data */
+            $data = EventResource::collection($action->handle($request->toFilters()))
+                ->response()
+                ->getData(true);
+
+            return $data;
+        });
+
+        return response()->json($payload);
     }
 
     /**
@@ -36,8 +50,17 @@ class EventController extends Controller
      *
      * @throws NotFoundHttpException
      */
-    public function show(int $event, GetPublishedEvent $action): EventDetailResource
+    public function show(int $event, GetPublishedEvent $action): JsonResponse
     {
-        return EventDetailResource::make($action->handle($event));
+        $payload = EventCatalogueCache::rememberDetail('v2', $event, function () use ($event, $action): array {
+            /** @var array<string, mixed> $data */
+            $data = EventDetailResource::make($action->handle($event))
+                ->response()
+                ->getData(true);
+
+            return $data;
+        });
+
+        return response()->json($payload);
     }
 }

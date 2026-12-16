@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\EventCatalogueCache;
 use Database\Factories\TicketCategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,12 @@ class TicketCategory extends Model
 {
     /** @use HasFactory<TicketCategoryFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => EventCatalogueCache::flush());
+        static::deleted(fn () => EventCatalogueCache::flush());
+    }
 
     /**
      * @return array<string, string>
