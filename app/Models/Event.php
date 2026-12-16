@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property EventStatus $status
  * @property-read Venue $venue
  * @property-read Carbon $starts_at
  * @property-read ?Carbon $ends_at
