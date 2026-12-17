@@ -140,9 +140,9 @@ class PurchaseTickets
                 ]);
             }
 
-            // BIL-405 : PDF et e-mail en arrière-plan. afterCommit() ne dépose le job dans la file
-            // qu'une fois la commande enregistrée : le worker ne peut pas la lire trop tôt.
-            GenerateTickets::dispatch($order)->afterCommit();
+            // BIL-405 / BIL-501 : PDF et e-mail en arrière-plan sur la file prioritaire « tickets ».
+            // afterCommit() ne dépose le job dans la file qu'une fois la commande enregistrée.
+            GenerateTickets::dispatch($order)->onQueue('tickets')->afterCommit();
 
             return $order->load('tickets');
         });

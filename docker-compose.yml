@@ -28,12 +28,12 @@ services:
       args:
         USER_ID: ${USER_ID:-1000}
         GROUP_ID: ${GROUP_ID:-1000}
-    command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3"]
+    command: ["php", "/var/www/html/artisan", "horizon"]
     volumes:
       - .:/var/www/html
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "healthcheck-queue"]
+      test: ["CMD", "healthcheck-horizon"]
       start_period: 10s
     depends_on:
       mysql:
