@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\CancelEvent;
 use App\Actions\CreateEvent;
 use App\Actions\GetPublishedEvent;
 use App\Actions\ListPublishedEvents;
@@ -18,6 +19,7 @@ use App\Models\Event;
 use App\Models\User;
 use App\Support\EventCatalogueCache;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -126,5 +128,50 @@ class EventController extends Controller
         return ManagedEventResource::make(
             $action->handle($event)
         );
+    }
+
+    /**
+     * Annule un événement et lance un batch de remboursements en arrière-plan (202 Accepted).
+     */
+    public function cancel(
+        Event $event,
+        CancelEvent $action
+    ): JsonResponse {
+        Gate::authorize('cancel', $event);
+
+        $batch = $action->handle($event);
+
+        return response()->json([
+            'batch_id' => $batch->id,
+            'status_url' => "/api/v1/events/{$event->id}/cancellation",
+        ], 202);
+    }
+
+    /**
+     * Suit l'avancement du batch d'annulation et de remboursement d'un événement.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function cancellation(Event $event): JsonResponse
+    {
+        Gate::authorize('cancel', $event);
+
+        if ($event->cancellation_batch_id === null) {
+            throw new NotFoundHttpException('Aucune annulation enregistrée pour cet événement.');
+        }
+
+        $batch = Bus::findBatch($event->cancellation_batch_id);
+
+        if ($batch === null) {
+            throw new NotFoundHttpException('Le lot de remboursement est introuvable.');
+        }
+
+        return response()->json([
+            'batch_id' => $batch->id,
+            'total' => $batch->totalJobs,
+            'processed' => $batch->processedJobs(),
+            'failed' => $batch->failedJobs,
+            'progress' => $batch->progress(),
+        ]);
     }
 }

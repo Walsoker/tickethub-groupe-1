@@ -13,8 +13,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property OrderStatus $status
  * @property ?string $idempotency_key
  * @property ?string $request_hash
+ * @property-read User $user
+ * @property-read Event $event
  * @property-read ?Carbon $paid_at
  * @property-read Collection<int, Ticket> $tickets
  */

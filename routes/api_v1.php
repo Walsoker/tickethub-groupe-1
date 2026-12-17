@@ -27,6 +27,14 @@ Route::middleware(['auth:sanctum', 'ability:events:write'])->group(function () {
     Route::post('events/{event}/publish', [EventController::class, 'publish'])
         ->whereNumber('event')
         ->name('events.publish');
+
+    Route::post('events/{event}/cancel', [EventController::class, 'cancel'])
+        ->whereNumber('event')
+        ->name('events.cancel');
+
+    Route::get('events/{event}/cancellation', [EventController::class, 'cancellation'])
+        ->whereNumber('event')
+        ->name('events.cancellation');
 });
 
 // Authentification par jetons Sanctum
@@ -38,7 +46,7 @@ Route::delete('auth/tokens/current', [TokenController::class, 'destroy'])
     ->middleware('auth:sanctum')
     ->name('auth.tokens.destroy');
 
-// Achat de billets (clients authentifiés), idempotent grâce à l'en-tête Idempotency-Key (BIL-404)
+// Achat de billets (clients authentifiés), idempotent grâce à l'en-tête Idempotency-Key
 Route::post('orders', [OrderController::class, 'store'])
     ->middleware(['auth:sanctum', RequireIdempotencyKey::class])
     ->name('orders.store');

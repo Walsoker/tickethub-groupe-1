@@ -27,4 +27,9 @@ class EventPolicy
     {
         return $event->organizer_id === $user->id;
     }
+
+    public function cancel(User $user, Event $event): bool
+    {
+        return $event->organizer_id === $user->id;
+    }
 }

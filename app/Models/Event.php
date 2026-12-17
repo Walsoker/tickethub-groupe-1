@@ -18,12 +18,13 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property EventStatus $status
+ * @property ?string $cancellation_batch_id
  * @property-read Venue $venue
  * @property-read Carbon $starts_at
  * @property-read ?Carbon $ends_at
  * @property-read int|string|null $ticket_categories_min_price
  */
-#[Fillable(['organizer_id', 'venue_id', 'title', 'description', 'category', 'status', 'starts_at', 'ends_at'])]
+#[Fillable(['organizer_id', 'venue_id', 'title', 'description', 'category', 'status', 'cancellation_batch_id', 'starts_at', 'ends_at'])]
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
